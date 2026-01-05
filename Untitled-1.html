@@ -1,0 +1,149 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Naming Convention Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Excel parsing (SheetJS) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Naming Convention Generator</h1>
+    <p>Enter details, upload Excel maps, and generate standardized filenames.</p>
+  </header>
+
+  <!-- Data sources -->
+  <section class="panel">
+    <h2>Data Sources</h2>
+    <div class="grid">
+      <label>Brand Abbreviation Excel (columns: <code>Brand</code>, <code>Abbreviation</code>)
+        <input type="file" id="fileBrandMap" accept=".xlsx,.xls" />
+      </label>
+      <label>Raw Materials / Unique Numbers Excel (columns: <code>RawMaterialName</code>, <code>RMUniqueNo</code>)
+        <input type="file" id="fileRaw" accept=".xlsx,.xls" />
+      </label>
+    </div>
+    <div id="dataStatus" class="note">No data loaded yet.</div>
+  </section>
+
+  <!-- Template & settings -->
+  <section class="panel">
+    <h2>Template & Settings</h2>
+    <div class="grid">
+      <label>Template
+        <select id="ddlTemplate">
+          <!-- Default: Brand_Product_Variant_DosageForm_DocumentAbbreviation_BrandAbbreviation_UniqueBrandProductNumber_VersionNumber_PackSize -->
+          <option value="{Brand}_{Product}_{Variant}_{DosageForm}_{DocumentAbbreviation}_{BrandAbbreviation}_{UniqueBrandProductNumber}_{VersionNumber}_{PackSize}">
+            Default: {Brand}_{Product}_{Variant}_{DosageForm}_{DocumentAbbreviation}_{BrandAbbreviation}_{UniqueBrandProductNumber}_{VersionNumber}_{PackSize}
+          </option>
+          <!-- MSDS-like (no regulation code) -->
+          <option value="{DocumentAbbreviation}_{Brand}_{Product}_{BrandAbbreviation}_v{VersionNumber}_{IssueDate:YYYY-MM-DD}">
+            Doc-type simple: {DocumentAbbreviation}_{Brand}_{Product}_{BrandAbbreviation}_v{VersionNumber}_{IssueDate:YYYY-MM-DD}
+          </option>
+          <!-- RAW/RMS emphasize unique number -->
+          <option value="{DocumentAbbreviation}_{Brand}_{Product}_{BrandAbbreviation}_{UniqueBrandProductNumber}_v{VersionNumber}_{IssueDate:YYYY-MM-DD}">
+            RAW/RMS: {DocumentAbbreviation}_{Brand}_{Product}_{BrandAbbreviation}_{UniqueBrandProductNumber}_v{VersionNumber}_{IssueDate:YYYY-MM-DD}
+          </option>
+        </select>
+      </label>
+
+      <label>Separator
+        <select id="ddlSep">
+          <option value="_" selected>_ (underscore)</option>
+          <option value="-">- (dash)</option>
+        </select>
+      </label>
+
+      <label>Case
+        <select id="ddlCase">
+          <option value="Title" selected>TitleCase</option>
+          <option value="UPPER">UPPER</option>
+          <option value="lower">lower</option>
+        </select>
+      </label>
+
+      <label>Extension
+        <input type="text" id="txtExt" placeholder="pdf" value="pdf" />
+      </label>
+    </div>
+  </section>
+
+  <!-- Inputs -->
+  <section class="panel">
+    <h2>Inputs</h2>
+    <div class="grid">
+      <!-- DocType dropdown: value carries the abbreviation used in the filename -->
+      <label>DocType (uses abbreviation only)
+        <select id="ddlDocType">
+          <option value="DM">Document Master</option>
+          <option value="MF">Master Formula</option>
+          <option value="TB">Technical Brief</option>
+          <option value="FPS">Finished Product Specification</option>
+          <option value="RMS">Raw Material Specification</option>
+          <option value="SPS">Secondary Packaging Specification</option>
+        </select>
+      </label>
+
+      <label>Brand
+        <input type="text" id="txtBrand" placeholder="Controlice" />
+      </label>
+
+      <label>Product
+        <input type="text" id="txtProduct" placeholder="Controlice Comb" />
+      </label>
+
+      <label>Variant
+        <input type="text" id="txtVariant" placeholder="Standard" />
+      </label>
+
+      <label>Dosage Form
+        <input type="text" id="txtDosageForm" placeholder="Comb / Spray / Tablet" />
+      </label>
+
+      <!-- DocumentAbbreviation will come from DocType dropdown; no separate input needed -->
+      <label>Brand Abbreviation (Auto; override)
+        <select id="ddlBrandAbbrev"><option value="">Auto</option></select>
+      </label>
+
+      <label>Unique Brand Product Number
+        <input type="text" id="txtUniqueNo" placeholder="Auto for RAW/RMS (from Excel), else manual" />
+      </label>
+
+      <label>Version Number
+        <input type="text" id="txtVersion" placeholder="1.0" />
+      </label>
+
+      <label>Pack Size
+        <input type="text" id="txtPackSize" placeholder="1pc / 50ml / 10s" />
+      </label>
+
+      <label>Issue Date (YYYY-MM-DD or DD/MM/YYYY)(optional)
+        <input type="text" id="txtIssueDate" placeholder="2024-11-08" />
+      </label>
+
+      <label>Revision Date (optional)
+        <input type="text" id="txtRevisionDate" placeholder="2026-11-08" />
+      </label>
+    </div>
+
+    <div class="note" id="docTypeInfo"></div>
+
+    <div class="actions">
+      <button id="btnGenerate">Generate Filename</button>
+      <button id="btnCopy">Copy</button>
+    </div>
+
+    <div id="preview" class="preview">Preview will appear here…</div>
+  </section>
+
+  <footer class="note" style="margin:16px;">
+    Tip: Use <strong>VS Code → Live Server</strong>. Make sure your Excel headers match exactly (Brand, Abbreviation) and (RawMaterialName, RMUniqueNo).
+  </footer>
+
+</script>
+  <script src="app.js"></script>
+</body>
+</html>
